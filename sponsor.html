@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sponsor Notice</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:rgba(0,0,0,0);overflow:hidden}
+body.preview{background:
+  conic-gradient(#bbb 25%,#eee 0 50%,#bbb 0 75%,#eee 0) 0 0/24px 24px}
+#pill{position:absolute;left:0;top:0;width:520px;height:90px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:45px;white-space:nowrap;font-weight:800;letter-spacing:-.01em;
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+  opacity:0;transition:opacity .6s ease-in-out}
+#pill.on{opacity:1}
+</style></head><body>
+<div id="pill"></div>
+<script>
+// ── 설정은 여기만 고치면 됨 ─────────────────────────────
+const CONFIG = {
+  text: "제품 제공: 팔도감",   // 문구
+  every: 300,                  // 간격(초): 5분마다
+  show: 20,                    // 표시 시간(초)
+  fade: 0.6,                   // 페이드(초)
+  fontSize: 42,                // 글자 크기(px), 40 이상 권장
+  textColor: "#FFFFFF",        // 글자색
+  bgColor: "rgba(0,0,0,0.7)",  // 바탕(검정 70%)
+  borderColor: "#D4AF37"       // 금색 테두리
+};
+// 주소로 덮어쓰기: ?text=…&every=300&show=20  /  확인용: ?preview=1
+const q = new URLSearchParams(location.search);
+const num = (k, d) => { const v = parseFloat(q.get(k)); return v > 0 ? v : d; };
+const text = q.get("text") || CONFIG.text;
+const every = num("every", CONFIG.every);
+const show = Math.min(num("show", CONFIG.show), every);
+const preview = q.get("preview") === "1";
+
+const pill = document.getElementById("pill");
+pill.textContent = text;
+pill.style.color = CONFIG.textColor;
+pill.style.background = CONFIG.bgColor;
+pill.style.border = "2px solid " + CONFIG.borderColor;
+pill.style.transitionDuration = CONFIG.fade + "s";
+// 문구가 길면 520px 안에 들어올 때까지 글자를 줄임(최소 28px)
+let fs = CONFIG.fontSize; pill.style.fontSize = fs + "px";
+while (pill.scrollWidth > pill.clientWidth && fs > 28) pill.style.fontSize = (--fs) + "px";
+
+if (preview) { document.body.classList.add("preview"); pill.classList.add("on"); }
+else {
+  // 시계 기준: 열린 시각부터 지난 시간을 간격으로 나눈 나머지로 판단 → 누적 오차 없음
+  const t0 = Date.now();
+  const tick = () => {
+    const phase = ((Date.now() - t0) / 1000) % every;
+    pill.classList.toggle("on", phase < show);
+  };
+  tick(); setInterval(tick, 200);
+}
+</script></body></html>
